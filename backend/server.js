@@ -7,10 +7,15 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-app.use(cors());
-app.use(express.json());
+const origenesPermitidos = [
+  "https://mis-notas-gg.netlify.app",
+  "http://127.0.0.1:2222",
+  "http://localhost:2222",
+];
+
+app.use(cors({ origin: origenesPermitidos }));app.use(express.json());
 
 // Pool: un grupo de conexiones reutilizables a PostgreSQL
 const pool = new Pool({
