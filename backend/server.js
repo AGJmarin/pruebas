@@ -17,11 +17,28 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-// GET /notas -> leer todas las notas de la base
-app.get("/notas", async (req, res) => {
+function verificarToken(req, res, next) {
+  const cabecera = req.headers.authorization || "";
+  const [tipo, token] = cabecera.split(" ");
+
+  if (tipo !== "Bearer" || !token) {
+    return res.status(401).json({ error: "Falta el token" });
+  }
+
+  try {
+    // Si la firma no coincide o caducó, verify lanza un error
+    req.usuario = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch (error) {
+    return res.status(401).json({ error: "Token inválido o caducado" });
+  }
+}
+
+app.get("/notas", verificarToken, async (req, res) => {
   try {
     const resultado = await pool.query(
-      "SELECT id, texto, creada_en FROM notas ORDER BY id"
+      "SELECT id, texto, creada_en FROM notas WHERE usuario_id = $1 ORDER BY id",
+      [req.usuario.id]
     );
     res.json(resultado.rows);
   } catch (error) {
@@ -30,8 +47,7 @@ app.get("/notas", async (req, res) => {
   }
 });
 
-// POST /notas -> guardar una nota nueva
-app.post("/notas", async (req, res) => {
+app.post("/notas", verificarToken, async (req, res) => {
   const { texto } = req.body;
 
   if (!texto || texto.trim() === "") {
@@ -40,8 +56,8 @@ app.post("/notas", async (req, res) => {
 
   try {
     const resultado = await pool.query(
-      "INSERT INTO notas (texto) VALUES ($1) RETURNING id, texto, creada_en",
-      [texto.trim()]
+      "INSERT INTO notas (texto, usuario_id) VALUES ($1, $2) RETURNING id, texto, creada_en",
+      [texto.trim(), req.usuario.id]
     );
     res.status(201).json(resultado.rows[0]);
   } catch (error) {
@@ -50,8 +66,7 @@ app.post("/notas", async (req, res) => {
   }
 });
 
-// DELETE /notas/:id -> borrar una nota
-app.delete("/notas/:id", async (req, res) => {
+app.delete("/notas/:id", verificarToken, async (req, res) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id)) {
@@ -60,8 +75,8 @@ app.delete("/notas/:id", async (req, res) => {
 
   try {
     const resultado = await pool.query(
-      "DELETE FROM notas WHERE id = $1 RETURNING id",
-      [id]
+      "DELETE FROM notas WHERE id = $1 AND usuario_id = $2 RETURNING id",
+      [id, req.usuario.id]
     );
 
     if (resultado.rowCount === 0) {
