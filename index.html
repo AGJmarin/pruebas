@@ -2,16 +2,31 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mis Notas</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <h1>Mis Notas</h1>
 
-  <input id="nota" placeholder="Escribe una nota">
-  <button id="agregar">Agregar</button>
+  <!-- Pantalla de acceso: se ve si NO hay sesión -->
+  <section id="seccion-auth">
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="password" type="password" placeholder="Contraseña (mín. 8)" autocomplete="current-password">
+    <button id="btn-login">Iniciar sesión</button>
+    <button id="btn-registro">Crear cuenta</button>
+    <p id="mensaje-auth"></p>
+  </section>
 
-  <ul id="lista"></ul>
+  <!-- Pantalla de notas: se ve si HAY sesión -->
+  <section id="seccion-notas" hidden>
+    <p>Sesión: <span id="usuario-email"></span> <button id="btn-salir">Cerrar sesión</button></p>
+
+    <input id="nota" placeholder="Escribe una nota">
+    <button id="agregar">Agregar</button>
+
+    <ul id="lista"></ul>
+  </section>
 
   <script src="app.js"></script>
 </body>
