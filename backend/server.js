@@ -3,6 +3,7 @@ require("dotenv").config(); // carga el .env ANTES de usar process.env
 const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
+const bcrypt = require("bcrypt");
 
 const app = express();
 const PORT = 3000;
@@ -68,6 +69,45 @@ app.delete("/notas/:id", async (req, res) => {
 
     res.json({ mensaje: "Nota borrada" });
   } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error del servidor" });
+  }
+});
+
+// POST /registro -> crear una cuenta nueva
+app.post("/registro", async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ error: "Email y contraseña son obligatorios" });
+  }
+
+  const emailLimpio = email.trim().toLowerCase();
+
+  if (!emailLimpio.includes("@")) {
+    return res.status(400).json({ error: "Email no válido" });
+  }
+
+  if (password.length < 8) {
+    return res
+      .status(400)
+      .json({ error: "La contraseña debe tener al menos 8 caracteres" });
+  }
+
+  try {
+    const hash = await bcrypt.hash(password, 10);
+
+    const resultado = await pool.query(
+      "INSERT INTO usuarios (email, password_hash) VALUES ($1, $2) RETURNING id, email",
+      [emailLimpio, hash]
+    );
+
+    res.status(201).json(resultado.rows[0]);
+  } catch (error) {
+    // 23505 = violación de UNIQUE en PostgreSQL (email repetido)
+    if (error.code === "23505") {
+      return res.status(409).json({ error: "Ese email ya está registrado" });
+    }
     console.error(error);
     res.status(500).json({ error: "Error del servidor" });
   }
