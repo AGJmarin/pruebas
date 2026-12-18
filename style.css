@@ -1,0 +1,161 @@
+:root {
+  --fondo: #f4f5f7;
+  --tarjeta: #ffffff;
+  --texto: #1f2933;
+  --suave: #6b7785;
+  --borde: #d9dee5;
+  --principal: #4f46e5;
+  --principal-oscuro: #4338ca;
+  --peligro: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #12141a;
+    --tarjeta: #1c1f27;
+    --texto: #e8eaed;
+    --suave: #9aa3af;
+    --borde: #2f3440;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Importante: sin esto, display:flex pisaría el atributo hidden */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+section {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+#seccion-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 1rem;
+  color: var(--texto);
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+input:focus {
+  outline: 2px solid var(--principal);
+  border-color: transparent;
+}
+
+button {
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--principal);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--principal-oscuro);
+}
+
+/* Botón secundario: Crear cuenta y Cerrar sesión */
+#btn-registro,
+#btn-salir {
+  color: var(--texto);
+  background: transparent;
+  border: 1px solid var(--borde);
+}
+
+#btn-registro:hover,
+#btn-salir:hover {
+  background: var(--fondo);
+}
+
+#mensaje-auth {
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--peligro);
+  font-size: 0.9rem;
+}
+
+/* Barra de sesión */
+#seccion-notas > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+
+#seccion-notas > p button {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+#nota {
+  margin-bottom: 10px;
+}
+
+#agregar {
+  width: 100%;
+}
+
+/* Lista de notas */
+#lista {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+}
+
+#lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--borde);
+  overflow-wrap: anywhere;
+}
+
+#lista li button {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  background: transparent;
+  color: var(--peligro);
+  border: 1px solid var(--peligro);
+}
+
+#lista li button:hover {
+  background: var(--peligro);
+  color: #fff;
+}
