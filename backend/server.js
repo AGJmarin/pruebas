@@ -1,34 +1,51 @@
+require("dotenv").config(); // carga el .env ANTES de usar process.env
+
 const express = require("express");
 const cors = require("cors");
+const { Pool } = require("pg");
 
 const app = express();
 const PORT = 3000;
 
-// Middlewares: funciones que se ejecutan en CADA petición, antes de tus rutas
-app.use(cors());          // permite que tu página (otro origen) llame a este servidor
-app.use(express.json());  // convierte el JSON que llega en un objeto JavaScript (req.body)
+app.use(cors());
+app.use(express.json());
 
-// "Base de datos" temporal: un simple array en memoria
-let notas = [];
-let siguienteId = 1;
-
-// GET /notas -> devolver todas las notas
-app.get("/notas", (req, res) => {
-  res.json(notas);
+// Pool: un grupo de conexiones reutilizables a PostgreSQL
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
 });
 
-// POST /notas -> crear una nota nueva
-app.post("/notas", (req, res) => {
+// GET /notas -> leer todas las notas de la base
+app.get("/notas", async (req, res) => {
+  try {
+    const resultado = await pool.query(
+      "SELECT id, texto, creada_en FROM notas ORDER BY id"
+    );
+    res.json(resultado.rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error del servidor" });
+  }
+});
+
+// POST /notas -> guardar una nota nueva
+app.post("/notas", async (req, res) => {
   const { texto } = req.body;
 
-  // Nunca confíes en lo que envía el cliente: valida siempre
   if (!texto || texto.trim() === "") {
     return res.status(400).json({ error: "El texto es obligatorio" });
   }
 
-  const nota = { id: siguienteId++, texto: texto.trim() };
-  notas.push(nota);
-  res.status(201).json(nota);
+  try {
+    const resultado = await pool.query(
+      "INSERT INTO notas (texto) VALUES ($1) RETURNING id, texto, creada_en",
+      [texto.trim()]
+    );
+    res.status(201).json(resultado.rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error del servidor" });
+  }
 });
 
 app.listen(PORT, () => {
