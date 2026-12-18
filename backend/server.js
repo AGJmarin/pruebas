@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
 const app = express();
 const PORT = 3000;
@@ -108,6 +109,43 @@ app.post("/registro", async (req, res) => {
     if (error.code === "23505") {
       return res.status(409).json({ error: "Ese email ya está registrado" });
     }
+    console.error(error);
+    res.status(500).json({ error: "Error del servidor" });
+  }
+});
+
+// POST /login -> comprobar credenciales y entregar un token
+app.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ error: "Email y contraseña son obligatorios" });
+  }
+
+  try {
+    const resultado = await pool.query(
+      "SELECT id, email, password_hash FROM usuarios WHERE email = $1",
+      [email.trim().toLowerCase()]
+    );
+
+    const usuario = resultado.rows[0];
+
+    // Mismo mensaje si el email no existe o la clave es incorrecta
+    const credencialesOk =
+      usuario && (await bcrypt.compare(password, usuario.password_hash));
+
+    if (!credencialesOk) {
+      return res.status(401).json({ error: "Email o contraseña incorrectos" });
+    }
+
+    const token = jwt.sign(
+      { id: usuario.id, email: usuario.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.json({ token });
+  } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Error del servidor" });
   }
